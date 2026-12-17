@@ -1,0 +1,28 @@
+# Homework 8, Task 3: Jenkins chart from my own repository with an extra values file
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: jenkins-nodeport
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/yuraodegov/devops-hw8-jenkins.git
+    targetRevision: HEAD
+    path: jenkins
+    helm:
+      # Applied in order: the second file overrides the first
+      valueFiles:
+        - values.yaml
+        - values-nodeport.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: jenkins-nodeport
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

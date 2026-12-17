@@ -1,0 +1,21 @@
+# Homework 8, Task 4: ArgoCD Application for the hooks/sync-waves Jobs.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: hooks-demo
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/yuraodegov/devops-hw8-jenkins.git
+    targetRevision: HEAD
+    path: hooks
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: hw8-hooks
+  syncPolicy:
+    # Manual sync on purpose: we start it ourselves and watch the order.
+    syncOptions:
+      - CreateNamespace=true

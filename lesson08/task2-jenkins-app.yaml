@@ -1,0 +1,26 @@
+# Homework 8, Task 2: Jenkins from the official Helm chart repository, deployed by ArgoCD
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: jenkins
+  namespace: argocd
+  finalizers:
+    # Deleting the Application also deletes the Jenkins resources
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    # A Helm repository (not Git): "chart" + version instead of "path"
+    repoURL: https://charts.jenkins.io
+    chart: jenkins
+    # Latest chart version; pin it (e.g. "5.8.0") for reproducible deployments
+    targetRevision: "*"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: jenkins
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
